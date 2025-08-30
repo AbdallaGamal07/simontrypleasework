@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMON2</title>
+    <link href="https://fonts.googleapis.com/css?family=Press+Start+2P" rel="stylesheet">
+    <style>
+        @media (max-width: 1000px) {
+  .box {
+    height: 120px;
+    width: 120px;
+  }
+
+  h1 {
+    font-size: 5px;
+    text-align:center;
+  }
+}
+
+        body{
+            background-color:#011F3F;
+           display:flex;
+            flex-direction:column;
+            align-items:center;
+        }
+        h1{
+            font-family: 'Press Start 2P', cursive;
+  font-size: 3rem;
+  margin:  5%;
+  color: #FEF2BF;
+        }
+        .grid-display{
+display:grid;
+grid-template-columns: 1fr 1fr;
+grid-template-rows: 1fr 1fr;
+gap:25px;
+        }
+        .box{
+            height: 200px;
+  width: 200px;
+  border: 10px solid black;
+  border-radius: 20%;
+        }
+        #red {
+  background-color: red;
+}
+
+#green {
+  background-color: green;
+}
+
+#blue {
+  background-color: blue;
+}
+
+#yellow {
+  background-color: yellow;
+}
+.pressed {
+  box-shadow: 0 0 20px white;
+  background-color: grey;
+}
+.game-over {
+  background-color: red;
+  opacity: 0.8;
+}
+    </style>
+</head>
+<body>
+    <h1>Press any Key to start</h1>
+    <div class="grid-display">
+        <div  class="box" id="green"></div>
+         <div  class="box" id="red"></div>
+          <div class="box" id="yellow"></div>
+           <div class="box" id="blue"></div>
+    </div>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+    <script>
+        var choices=[];
+        var count=0;
+        var level=1;
+        var count2=1;
+        var sequence=[];
+        var started=false;
+        var randomColors=["red","yellow","blue","green"];
+        $(document).keydown(start);
+        $(".box").click(check);
+        function start(){
+            if(!started){
+            $("body").removeClass("game-over");
+           
+            for(var i=0;i<20;i++){
+var randomNumber=Math.floor(Math.random()*4);
+var randomColor=randomColors[randomNumber];
+sequence.push(randomColor);
+            }
+            showNext();
+        }
+        started=true;
+    }
+        function showNext(){
+            setTimeout(function(){
+  $("h1").text("Level " + level); 
+  $("#"+sequence[count2-1]).css("filter","brightness(0.3)");
+  setTimeout(function(){
+    $("#"+sequence[count2-1]).css("filter","brightness(1)");
+  },400);
+  playSound(sequence[count2-1]);},200)
+}
+
+        function check(){
+  choices.push(this.id);
+flash(this.id);
+playSound(this.id);
+  if(sequence[count] != choices[count]){
+    gameover();
+  } else {
+    count++;
+    if(count == count2){
+      
+      count = 0;       
+      choices = [];
+      count2++;        
+      level++;          
+      showNext();
+    }
+  }
+}
+function flash(color){
+$("#"+color).addClass("pressed");
+setTimeout(function(){$("#"+color).removeClass("pressed")},200);
+}
+        function playSound(color){
+            var audio=new Audio("./sounds/"+color+".mp3");
+            audio.play();
+        }
+        function gameover(){
+            var audio=new Audio("./sounds/wrong.mp3");
+            audio.play();
+            $("body").addClass("game-over");
+            setTimeout(function(){$("body").removeClass("game-over");},3000);
+            $("h1").text("Game over, press any button to start");
+            started=false;
+            level=1;
+            count2=1;
+            count=0;
+            choices=[];
+            sequence=[];
+        }
+    </script>
+    
+</body>
+</html>
